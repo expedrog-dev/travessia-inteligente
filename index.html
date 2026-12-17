@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travessia Inteligente · Smart City com ESP32</title>
+<meta name="description" content="Faixa de pedestre inteligente com ESP32 e MicroPython: sensores detectam pedestres e veículos e acionam luz, som e semáforo.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4e7a'/%3E%3Cpath d='M8 24h4M14 24h4M20 24h4M16 7a2 2 0 1 1 0 .1M13 19l2-6 3 2 2 3' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--navy:#1d4e7a;--ink:#16263a;--muted:#55667a;--bg:#f3f6fa;--card:#fff;--line:#dbe3ec;--red:#c0392b;--green:#2e8b57;--amber:#e0a106;
+  font-family:ui-sans-serif,-apple-system,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;line-height:1.6}
+.wrap{max-width:1040px;margin:0 auto;padding:0 1.2rem}
+header{background:var(--navy);color:#fff;padding:3.2rem 0 2.6rem}
+.eyebrow{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;opacity:.8;margin:0 0 .5rem;font-weight:600}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);line-height:1.05;margin:0;letter-spacing:-.02em}
+.lead{font-size:1.15rem;max-width:44rem;opacity:.92;margin:.9rem 0 1.4rem}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem}
+.btns a{display:inline-flex;align-items:center;gap:.4rem;padding:.65rem 1rem;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid #ffffff55;color:#fff}
+.btns a.main{background:#fff;color:var(--navy);border-color:#fff}
+.btns a:hover{background:#ffffff1f}.btns a.main:hover{background:#e8eef5}
+.credits{margin:1.4rem 0 0;font-size:.9rem;opacity:.85}
+section{padding:2.6rem 0;border-bottom:1px solid var(--line)}
+h2{font-size:1.6rem;margin:0 0 .4rem;color:var(--navy)}
+.sub{color:var(--muted);margin:0 0 1.4rem;max-width:46rem}
+.video{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 12px 30px #16263a26}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem}
+.card h3{margin:0 0 .3rem;font-size:1.05rem}.card p{margin:0;color:var(--muted);font-size:.95rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:start}
+ul.clean{margin:.2rem 0 0;padding-left:1.1rem;color:var(--muted)}ul.clean li{margin:.2rem 0}
+figure{margin:0}figure img{width:100%;display:block;border-radius:12px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:.92rem}
+th,td{padding:.55rem .8rem;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--navy);color:#fff;font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:.15rem .5rem;border-radius:99px;color:#fff}
+pre{background:#0f1b2b;color:#e6edf5;padding:1rem 1.2rem;border-radius:12px;overflow:auto;font-size:.86rem;line-height:1.5}
+footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9rem}
+a{color:var(--navy)}
+@media (max-width:760px){.two{grid-template-columns:1fr}header{padding:2.4rem 0 2rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Smart City · Fundamentos de Sistemas Ciberfísicos · PUCPR</p>
+    <h1>Travessia Inteligente</h1>
+    <p class="lead">Uma faixa de pedestre que percebe quem está atravessando e quem está chegando de carro, e reage com luz, som e semáforo para evitar atropelamentos. Feita com ESP32 e MicroPython, simulada no Wokwi.</p>
+    <div class="btns">
+      <a class="main" href="https://wokwi.com/projects/478492701227808769" target="_blank" rel="noopener">▶ Testar a simulação no Wokwi</a>
+      <a href="codigo/main.py">Ver o código</a>
+      <a href="docs/Travessia%20Inteligente%20-%20slides.pdf">Slides (PDF)</a>
+      <a href="https://github.com/expedrog-dev/travessia-inteligente">GitHub</a>
+    </div>
+    <p class="credits">Projeto em grupo: <b>Giovanna</b>, <b>José</b> e <b>Pedro Henrique Santos Garcia</b> · 2026</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2>Vídeo de apresentação</h2>
+      <p class="sub">O circuito funcionando nos três cenários de teste.</p>
+      <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/Vy6yfWcgIdk" title="Smartcity - Travessia Inteligente - PUCPR" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap two">
+      <div>
+        <h2>O problema</h2>
+        <p class="sub">Reduzir atropelamentos em faixas de pedestres.</p>
+        <div class="grid3" style="grid-template-columns:1fr">
+          <div class="card"><h3>Baixa visibilidade</h3><p>À noite, o motorista vê o pedestre tarde demais.</p></div>
+          <div class="card"><h3>Velocidade</h3><p>Um veículo rápido pode não conseguir frear antes da faixa.</p></div>
+          <div class="card"><h3>Acessibilidade</h3><p>Quem tem baixa visão não percebe um alerta só luminoso.</p></div>
+        </div>
+      </div>
+      <figure><img src="imagens/exemplo.jpg" alt="Ilustração de uma faixa de pedestre iluminada à noite, com pedestres atravessando e um carro se aproximando" loading="lazy"><figcaption>Como a ideia ficaria numa rua de verdade.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Como funciona</h2>
+      <p class="sub">A cada 0,2 s o ESP32 lê os sensores, transforma as leituras em grandezas físicas, calcula a distância de frenagem do carro e decide o que acionar.</p>
+      <div class="grid3">
+        <div class="card"><h3>1 · Leitura</h3><p>LDR (luz ambiente), potenciômetro (velocidade simulada) e 4 sensores ultrassônicos HC-SR04: duas calçadas, meio da faixa e veículo.</p></div>
+        <div class="card"><h3>2 · Tratamento</h3><p>Valida o eco, converte µs em metros e a leitura do ADC em km/h e m/s.</p></div>
+        <div class="card"><h3>3 · Interpretação</h3><p>Distância de frenagem v²/2a: o carro consegue parar antes da faixa? É dia ou noite? Tem pedestre?</p></div>
+        <div class="card"><h3>4 · Decisão</h3><p>LED branco ilumina a faixa, LEDs verde, amarelo e vermelho sinalizam, buzzer avisa em 3 tons e o semáforo fecha no risco crítico.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>O circuito</h2>
+      <p class="sub">ESP32 DevKit v1 no Wokwi, com 4 sensores ultrassônicos, LDR, potenciômetro, 5 LEDs e buzzer.</p>
+      <figure><img src="imagens/circuito.jpg" alt="Slide com o circuito no Wokwi e a tabela de componentes e pinos" loading="lazy"></figure>
+      <p style="margin-top:1.4rem"></p>
+      <figure><img src="imagens/diagrama.jpg" alt="Diagrama funcional: grandezas, sensores, ESP32 e saídas" loading="lazy"><figcaption>Do mundo físico ao processamento e de volta à ação física.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>A regra que fecha o semáforo</h2>
+      <p class="sub">Situação crítica = pedestre no meio da faixa <b>e</b> carro perto demais para frear a tempo. Cada ocorrência é contada uma vez só.</p>
+<pre><code>if vMs &gt; 0:
+    distFrenagem = (vMs ** 2) / (2 * ac)
+
+pedestreNaFaixa = distPMeio &lt;= 2.0
+frenagemForaLimite = (vKmh &gt;= 5) and (distVeiculo &lt;= distFrenagem) and not semVeiculo
+situacaoCritica = pedestreNaFaixa and frenagemForaLimite
+
+if situacaoCritica:
+    semaforoVermelho.value(1)
+    if not travaCritica:
+        contSituacaoCritica += 1
+        travaCritica = True</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Testes</h2>
+      <p class="sub">Três cenários: normal, intervenção e falha de sensor.</p>
+      <figure><img src="imagens/testes.jpg" alt="Slide com os três cenários de teste: normal, intervenção e falha" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap two">
+      <div class="card"><h3>Aprendizados</h3><ul class="clean"><li>Converter sinais crus em grandezas físicas</li><li>Prever leituras inválidas</li><li>Combinar sensores numa regra de decisão</li></ul></div>
+      <div class="card"><h3>Próximos passos</h3><ul class="clean"><li>Modo seguro: falha de sensor vira alerta</li><li>Display LCD com o status</li><li>Histerese nos limites</li><li>Enviar o contador de ocorrências à prefeitura</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Projeto acadêmico de Fundamentos de Sistemas Ciberfísicos, PUCPR (2026), feito por Giovanna, José e Pedro Henrique Santos Garcia. Simulação no Wokwi; a velocidade do veículo é simulada por potenciômetro.</div>
+</footer>
+</body>
+</html>
